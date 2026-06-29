@@ -1,0 +1,702 @@
+[
+  {
+    "id": "music21_bwv1.6",
+    "title": "music21_bwv1.6",
+    "key": "F major",
+    "total_notes": 504,
+    "bpm": 76
+  },
+  {
+    "id": "music21_bwv10.7",
+    "title": "music21_bwv10.7",
+    "key": "g minor",
+    "total_notes": 212,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv101.7",
+    "title": "music21_bwv101.7",
+    "key": "d minor",
+    "total_notes": 208,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv102.7",
+    "title": "music21_bwv102.7",
+    "key": "c minor",
+    "total_notes": 228,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv103.6",
+    "title": "music21_bwv103.6",
+    "key": "b minor",
+    "total_notes": 325,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv104.6",
+    "title": "music21_bwv104.6",
+    "key": "A major",
+    "total_notes": 279,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv108.6",
+    "title": "music21_bwv108.6",
+    "key": "b minor",
+    "total_notes": 294,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv11.6",
+    "title": "music21_bwv11.6",
+    "key": "D major",
+    "total_notes": 358,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv110.7",
+    "title": "music21_bwv110.7",
+    "key": "b minor",
+    "total_notes": 206,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv111.6",
+    "title": "music21_bwv111.6",
+    "key": "a minor",
+    "total_notes": 360,
+    "bpm": 86
+  },
+  {
+    "id": "music21_bwv112.5",
+    "title": "music21_bwv112.5",
+    "key": "G major",
+    "total_notes": 296,
+    "bpm": 96
+  },
+  {
+    "id": "music21_bwv112.5-sc",
+    "title": "music21_bwv112.5-sc",
+    "key": "G major",
+    "total_notes": 507,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv113.8",
+    "title": "music21_bwv113.8",
+    "key": "b minor",
+    "total_notes": 291,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv114.7",
+    "title": "music21_bwv114.7",
+    "key": "g minor",
+    "total_notes": 292,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv115.6",
+    "title": "music21_bwv115.6",
+    "key": "G major",
+    "total_notes": 243,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv116.6",
+    "title": "music21_bwv116.6",
+    "key": "A major",
+    "total_notes": 218,
+    "bpm": 96
+  },
+  {
+    "id": "music21_bwv117.4",
+    "title": "music21_bwv117.4",
+    "key": "G major",
+    "total_notes": 287,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv119.9",
+    "title": "music21_bwv119.9",
+    "key": "C major",
+    "total_notes": 204,
+    "bpm": 176
+  },
+  {
+    "id": "music21_bwv12.7",
+    "title": "music21_bwv12.7",
+    "key": "B- major",
+    "total_notes": 307,
+    "bpm": 96
+  },
+  {
+    "id": "music21_bwv120.6",
+    "title": "music21_bwv120.6",
+    "key": "D major",
+    "total_notes": 293,
+    "bpm": 96
+  },
+  {
+    "id": "music21_bwv120.8-a",
+    "title": "music21_bwv120.8-a",
+    "key": "D major",
+    "total_notes": 519,
+    "bpm": 98
+  },
+  {
+    "id": "music21_bwv121.6",
+    "title": "music21_bwv121.6",
+    "key": "b minor",
+    "total_notes": 279,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv122.6",
+    "title": "music21_bwv122.6",
+    "key": "g minor",
+    "total_notes": 156,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv123.6",
+    "title": "music21_bwv123.6",
+    "key": "b minor",
+    "total_notes": 276,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv124.6",
+    "title": "music21_bwv124.6",
+    "key": "E major",
+    "total_notes": 330,
+    "bpm": 98
+  },
+  {
+    "id": "music21_bwv125.6",
+    "title": "music21_bwv125.6",
+    "key": "e minor",
+    "total_notes": 221,
+    "bpm": 90
+  },
+  {
+    "id": "music21_bwv126.6",
+    "title": "music21_bwv126.6",
+    "key": "a minor",
+    "total_notes": 494,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv127.5",
+    "title": "music21_bwv127.5",
+    "key": "F major",
+    "total_notes": 242,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv128.5",
+    "title": "music21_bwv128.5",
+    "key": "G major",
+    "total_notes": 383,
+    "bpm": 96
+  },
+  {
+    "id": "music21_bwv13.6",
+    "title": "music21_bwv13.6",
+    "key": "B- major",
+    "total_notes": 206,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv130.6",
+    "title": "music21_bwv130.6",
+    "key": "C major",
+    "total_notes": 288,
+    "bpm": 108
+  },
+  {
+    "id": "music21_bwv133.6",
+    "title": "music21_bwv133.6",
+    "key": "D major",
+    "total_notes": 241,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv135.6",
+    "title": "music21_bwv135.6",
+    "key": "a minor",
+    "total_notes": 276,
+    "bpm": 96
+  },
+  {
+    "id": "music21_bwv136.6",
+    "title": "music21_bwv136.6",
+    "key": "b minor",
+    "total_notes": 275,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv137.5",
+    "title": "music21_bwv137.5",
+    "key": "C major",
+    "total_notes": 400,
+    "bpm": 104
+  },
+  {
+    "id": "music21_bwv139.6",
+    "title": "music21_bwv139.6",
+    "key": "E major",
+    "total_notes": 226,
+    "bpm": 98
+  },
+  {
+    "id": "music21_bwv14.5",
+    "title": "music21_bwv14.5",
+    "key": "g minor",
+    "total_notes": 310,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv140.7",
+    "title": "music21_bwv140.7",
+    "key": "E- major",
+    "total_notes": 423,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv144.3",
+    "title": "music21_bwv144.3",
+    "key": "G major",
+    "total_notes": 270,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv144.6",
+    "title": "music21_bwv144.6",
+    "key": "b minor",
+    "total_notes": 346,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv145-a",
+    "title": "music21_bwv145-a",
+    "key": "D major",
+    "total_notes": 210,
+    "bpm": 88
+  },
+  {
+    "id": "music21_bwv145.5",
+    "title": "music21_bwv145.5",
+    "key": "f# minor",
+    "total_notes": 176,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv146.8",
+    "title": "music21_bwv146.8",
+    "key": "F major",
+    "total_notes": 283,
+    "bpm": 96
+  },
+  {
+    "id": "music21_bwv148.6",
+    "title": "music21_bwv148.6",
+    "key": "f# minor",
+    "total_notes": 202,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv149.7",
+    "title": "music21_bwv149.7",
+    "key": "C major",
+    "total_notes": 550,
+    "bpm": 96
+  },
+  {
+    "id": "music21_bwv151.5",
+    "title": "music21_bwv151.5",
+    "key": "G major",
+    "total_notes": 168,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv153.1",
+    "title": "music21_bwv153.1",
+    "key": "a minor",
+    "total_notes": 271,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv153.5",
+    "title": "music21_bwv153.5",
+    "key": "a minor",
+    "total_notes": 241,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv153.9",
+    "title": "music21_bwv153.9",
+    "key": "C major",
+    "total_notes": 143,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv154.3",
+    "title": "music21_bwv154.3",
+    "key": "A major",
+    "total_notes": 274,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv154.8",
+    "title": "music21_bwv154.8",
+    "key": "D major",
+    "total_notes": 239,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv155.5",
+    "title": "music21_bwv155.5",
+    "key": "F major",
+    "total_notes": 298,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv156.6",
+    "title": "music21_bwv156.6",
+    "key": "C major",
+    "total_notes": 284,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv157.5",
+    "title": "music21_bwv157.5",
+    "key": "D major",
+    "total_notes": 246,
+    "bpm": 96
+  },
+  {
+    "id": "music21_bwv158.4",
+    "title": "music21_bwv158.4",
+    "key": "e minor",
+    "total_notes": 277,
+    "bpm": 88
+  },
+  {
+    "id": "music21_bwv159.5",
+    "title": "music21_bwv159.5",
+    "key": "E- major",
+    "total_notes": 276,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv16.6",
+    "title": "music21_bwv16.6",
+    "key": "a minor",
+    "total_notes": 257,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv161.6",
+    "title": "music21_bwv161.6",
+    "key": "a minor",
+    "total_notes": 462,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv162.6-lpz",
+    "title": "music21_bwv162.6-lpz",
+    "key": "b minor",
+    "total_notes": 291,
+    "bpm": 90
+  },
+  {
+    "id": "music21_bwv164.6",
+    "title": "music21_bwv164.6",
+    "key": "B- major",
+    "total_notes": 236,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv165.6",
+    "title": "music21_bwv165.6",
+    "key": "G major",
+    "total_notes": 155,
+    "bpm": 96
+  },
+  {
+    "id": "music21_bwv166.6",
+    "title": "music21_bwv166.6",
+    "key": "g minor",
+    "total_notes": 220,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv168.6",
+    "title": "music21_bwv168.6",
+    "key": "b minor",
+    "total_notes": 284,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv169.7",
+    "title": "music21_bwv169.7",
+    "key": "A major",
+    "total_notes": 261,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv17.7",
+    "title": "music21_bwv17.7",
+    "key": "A major",
+    "total_notes": 434,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv171.6",
+    "title": "music21_bwv171.6",
+    "key": "D major",
+    "total_notes": 857,
+    "bpm": 100
+  },
+  {
+    "id": "music21_bwv172.6",
+    "title": "music21_bwv172.6",
+    "key": "F major",
+    "total_notes": 498,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv174.5",
+    "title": "music21_bwv174.5",
+    "key": "D major",
+    "total_notes": 492,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv175.7",
+    "title": "music21_bwv175.7",
+    "key": "G major",
+    "total_notes": 774,
+    "bpm": 104
+  },
+  {
+    "id": "music21_bwv176.6",
+    "title": "music21_bwv176.6",
+    "key": "f minor",
+    "total_notes": 361,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv177.4",
+    "title": "music21_bwv177.4",
+    "key": "G major",
+    "total_notes": 285,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv177.5",
+    "title": "music21_bwv177.5",
+    "key": "g minor",
+    "total_notes": 356,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv178.7",
+    "title": "music21_bwv178.7",
+    "key": "a minor",
+    "total_notes": 266,
+    "bpm": 96
+  },
+  {
+    "id": "music21_bwv179.6",
+    "title": "music21_bwv179.6",
+    "key": "a minor",
+    "total_notes": 277,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv18.5-lz",
+    "title": "music21_bwv18.5-lz",
+    "key": "d minor",
+    "total_notes": 308,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv18.5-w",
+    "title": "music21_bwv18.5-w",
+    "key": "c minor",
+    "total_notes": 315,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv180.7",
+    "title": "music21_bwv180.7",
+    "key": "F major",
+    "total_notes": 334,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv183.5",
+    "title": "music21_bwv183.5",
+    "key": "a minor",
+    "total_notes": 324,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv184.5",
+    "title": "music21_bwv184.5",
+    "key": "D major",
+    "total_notes": 324,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv185.6",
+    "title": "music21_bwv185.6",
+    "key": "g minor",
+    "total_notes": 440,
+    "bpm": 88
+  },
+  {
+    "id": "music21_bwv187.7",
+    "title": "music21_bwv187.7",
+    "key": "g minor",
+    "total_notes": 282,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv188.6",
+    "title": "music21_bwv188.6",
+    "key": "a minor",
+    "total_notes": 204,
+    "bpm": 96
+  },
+  {
+    "id": "music21_bwv19.7",
+    "title": "music21_bwv19.7",
+    "key": "C major",
+    "total_notes": 521,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv190.7",
+    "title": "music21_bwv190.7",
+    "key": "D major",
+    "total_notes": 444,
+    "bpm": 96
+  },
+  {
+    "id": "music21_bwv190.7-inst",
+    "title": "music21_bwv190.7-inst",
+    "key": "D major",
+    "total_notes": 1643,
+    "bpm": 96
+  },
+  {
+    "id": "music21_bwv194.12",
+    "title": "music21_bwv194.12",
+    "key": "B- major",
+    "total_notes": 162,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv194.6",
+    "title": "music21_bwv194.6",
+    "key": "B- major",
+    "total_notes": 295,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv195.6",
+    "title": "music21_bwv195.6",
+    "key": "G major",
+    "total_notes": 374,
+    "bpm": 86
+  },
+  {
+    "id": "music21_bwv197.10",
+    "title": "music21_bwv197.10",
+    "key": "b minor",
+    "total_notes": 228,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv197.5",
+    "title": "music21_bwv197.5",
+    "key": "A major",
+    "total_notes": 297,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv197.7-a",
+    "title": "music21_bwv197.7-a",
+    "key": "D major",
+    "total_notes": 259,
+    "bpm": 96
+  },
+  {
+    "id": "music21_bwv2.6",
+    "title": "music21_bwv2.6",
+    "key": "g minor",
+    "total_notes": 257,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv20.11",
+    "title": "music21_bwv20.11",
+    "key": "F major",
+    "total_notes": 285,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv20.7",
+    "title": "music21_bwv20.7",
+    "key": "F major",
+    "total_notes": 292,
+    "bpm": 88
+  },
+  {
+    "id": "music21_bwv226.2",
+    "title": "music21_bwv226.2",
+    "key": "B- major",
+    "total_notes": 435,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv227.1",
+    "title": "music21_bwv227.1",
+    "key": "e minor",
+    "total_notes": 279,
+    "bpm": 96
+  },
+  {
+    "id": "music21_bwv227.11",
+    "title": "music21_bwv227.11",
+    "key": "e minor",
+    "total_notes": 279,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv227.3",
+    "title": "music21_bwv227.3",
+    "key": "e minor",
+    "total_notes": 370,
+    "bpm": 93
+  },
+  {
+    "id": "music21_bwv227.7",
+    "title": "music21_bwv227.7",
+    "key": "e minor",
+    "total_notes": 419,
+    "bpm": 120
+  },
+  {
+    "id": "music21_bwv229.2",
+    "title": "music21_bwv229.2",
+    "key": "g minor",
+    "total_notes": 364,
+    "bpm": 94
+  }
+]

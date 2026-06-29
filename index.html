@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bach Mathematical Pattern Visualizer</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js"></script>
+<style>
+/* ── Reset & Variables ───────────────────────────────────────────────── */
+:root{
+  --bg:#0d1117; --surface:#161b22; --surface2:#21262d; --border:#30363d;
+  --text:#e6edf3; --muted:#8b949e; --accent:#f0883e; --blue:#58a6ff;
+  --green:#3fb950; --red:#f85149; --purple:#bc8cff; --yellow:#e3b341;
+  --radius:8px; --font:'Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--font);
+  display:flex;flex-direction:column;min-height:100vh;overflow-x:hidden;}
+a{color:var(--blue);text-decoration:none;}
+button{cursor:pointer;border:none;font-family:var(--font);}
+
+/* ── Header ─────────────────────────────────────────────────────────── */
+header{background:var(--surface);border-bottom:1px solid var(--border);
+  padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+header h1{font-size:1.25rem;font-weight:700;letter-spacing:-.5px;}
+header h1 span{color:var(--accent);}
+.badge{background:var(--surface2);border:1px solid var(--border);
+  border-radius:20px;padding:3px 10px;font-size:.75rem;color:var(--muted);}
+#play-btn{margin-left:auto;background:var(--accent);color:#000;
+  border-radius:6px;padding:8px 20px;font-weight:600;font-size:.85rem;
+  transition:.15s;display:flex;align-items:center;gap:6px;}
+#play-btn:hover{opacity:.85;}
+#play-btn.playing{background:var(--red);color:#fff;}
+#tempo-wrap{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);}
+#tempo{width:60px;padding:4px 8px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:4px;color:var(--text);font-size:.8rem;}
+
+/* ── Layout ─────────────────────────────────────────────────────────── */
+.layout{display:flex;flex:1;overflow:hidden;}
+
+/* ── Sidebar ─────────────────────────────────────────────────────────── */
+aside{width:260px;min-width:220px;background:var(--surface);
+  border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.sidebar-head{padding:12px 16px;border-bottom:1px solid var(--border);}
+.sidebar-head h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);}
+#search-box{width:100%;margin-top:8px;padding:6px 10px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.82rem;}
+#search-box::placeholder{color:var(--muted);}
+#piece-list{overflow-y:auto;flex:1;}
+.piece-item{padding:10px 16px;border-bottom:1px solid var(--border);
+  cursor:pointer;transition:.1s;display:flex;flex-direction:column;gap:2px;}
+.piece-item:hover{background:var(--surface2);}
+.piece-item.active{background:rgba(240,136,62,.12);border-left:3px solid var(--accent);}
+.piece-item .pi-title{font-size:.82rem;font-weight:500;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;}
+.piece-item .pi-meta{font-size:.73rem;color:var(--muted);}
+.loading-msg{padding:24px 16px;text-align:center;color:var(--muted);font-size:.82rem;}
+
+/* ── Main panel ──────────────────────────────────────────────────────── */
+main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* ── Piece info bar ─────────────────────────────────────────────────── */
+#piece-info{padding:12px 24px;background:var(--surface);
+  border-bottom:1px solid var(--border);display:flex;gap:20px;flex-wrap:wrap;align-items:center;}
+#piece-info h2{font-size:1rem;font-weight:600;}
+.stat-chip{display:flex;flex-direction:column;align-items:center;
+  background:var(--surface2);border:1px solid var(--border);border-radius:6px;
+  padding:4px 12px;min-width:70px;}
+.stat-chip .sc-val{font-size:1rem;font-weight:700;color:var(--accent);}
+.stat-chip .sc-lab{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+
+/* ── Tabs ───────────────────────────────────────────────────────────── */
+.tabs{display:flex;gap:2px;padding:0 24px;background:var(--surface);
+  border-bottom:1px solid var(--border);}
+.tab{padding:10px 16px;font-size:.82rem;color:var(--muted);background:none;
+  border-bottom:2px solid transparent;transition:.15s;font-weight:500;}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.tab:hover:not(.active){color:var(--text);}
+
+/* ── Tab panels ─────────────────────────────────────────────────────── */
+#panels{flex:1;overflow:auto;padding:24px;}
+.panel{display:none;}
+.panel.active{display:block;}
+
+/* ── Chart containers ───────────────────────────────────────────────── */
+.chart-card{background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;margin-bottom:20px;}
+.chart-card h3{font-size:.88rem;color:var(--muted);margin-bottom:14px;
+  text-transform:uppercase;letter-spacing:.06em;}
+.chart-row{display:grid;gap:20px;grid-template-columns:1fr 1fr;}
+@media(max-width:900px){.chart-row{grid-template-columns:1fr;}}
+canvas, svg.chart{width:100%;display:block;}
+#piano-canvas{width:100%;border-radius:6px;background:#000;}
+
+/* ── Math analysis ──────────────────────────────────────────────────── */
+.math-grid{display:grid;gap:20px;grid-template-columns:1fr 1fr;}
+@media(max-width:900px){.math-grid{grid-template-columns:1fr;}}
+.math-card{background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;}
+.math-card h3{font-size:.88rem;color:var(--muted);margin-bottom:14px;
+  text-transform:uppercase;letter-spacing:.06em;}
+.phi-bar{height:24px;border-radius:4px;background:var(--surface2);
+  position:relative;overflow:hidden;margin:8px 0;}
+.phi-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--purple));}
+.phi-marker{position:absolute;top:0;bottom:0;width:2px;background:var(--accent);}
+.phi-label{font-size:.75rem;color:var(--muted);margin-top:4px;}
+.metric-row{display:flex;justify-content:space-between;padding:6px 0;
+  border-bottom:1px solid var(--border);font-size:.82rem;}
+.metric-row:last-child{border:none;}
+.metric-val{font-weight:600;color:var(--accent);}
+.motif-item{background:var(--surface2);border-radius:4px;padding:6px 10px;
+  margin-bottom:6px;font-size:.78rem;display:flex;gap:8px;align-items:center;}
+.motif-intervals{display:flex;gap:4px;flex-wrap:wrap;}
+.motif-step{background:var(--surface);border:1px solid var(--border);
+  border-radius:3px;padding:2px 5px;font-family:monospace;font-size:.7rem;}
+.motif-step.up{color:var(--green);}
+.motif-step.down{color:var(--red);}
+.motif-step.same{color:var(--muted);}
+.count-badge{margin-left:auto;background:var(--accent);color:#000;
+  border-radius:10px;padding:1px 8px;font-weight:700;font-size:.72rem;}
+
+/* ── Fibonacci table ─────────────────────────────────────────────────── */
+table{width:100%;border-collapse:collapse;font-size:.78rem;}
+th{text-align:left;padding:6px 8px;color:var(--muted);border-bottom:1px solid var(--border);
+  font-weight:500;text-transform:uppercase;letter-spacing:.05em;}
+td{padding:6px 8px;border-bottom:1px solid rgba(48,54,61,.5);}
+tr:hover td{background:var(--surface2);}
+.good{color:var(--green);}
+.ok{color:var(--yellow);}
+.bad{color:var(--red);}
+
+/* ── Contour chart ───────────────────────────────────────────────────── */
+#contour-svg{width:100%;height:160px;}
+
+/* ── Playback progress ───────────────────────────────────────────────── */
+#progress-bar{height:3px;background:var(--surface2);position:relative;}
+#progress-fill{height:100%;background:var(--accent);width:0%;transition:.5s linear;}
+
+/* ── No-data state ───────────────────────────────────────────────────── */
+#no-data{text-align:center;padding:60px 24px;color:var(--muted);}
+#no-data h2{font-size:1.2rem;margin-bottom:12px;color:var(--text);}
+#no-data code{background:var(--surface2);border:1px solid var(--border);
+  border-radius:4px;padding:2px 6px;font-size:.85rem;color:var(--accent);}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ HEADER ═══════════════ -->
+<header>
+  <div>
+    <h1>🎵 Bach <span>Mathematical</span> Pattern Visualizer</h1>
+  </div>
+  <span class="badge" id="piece-count-badge">Loading…</span>
+  <div id="tempo-wrap">
+    Tempo <input id="tempo" type="number" value="80" min="20" max="240"> BPM
+  </div>
+  <button id="play-btn">▶ Play</button>
+</header>
+<div id="progress-bar"><div id="progress-fill"></div></div>
+
+<!-- ═══════════════ LAYOUT ═══════════════ -->
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside>
+    <div class="sidebar-head">
+      <h2>Pieces</h2>
+      <input id="search-box" type="text" placeholder="Filter pieces…">
+    </div>
+    <div id="piece-list"><div class="loading-msg">Loading catalogue…</div></div>
+  </aside>
+
+  <!-- Main -->
+  <main>
+    <div id="piece-info">
+      <h2 id="piece-title">Select a piece →</h2>
+      <div class="stat-chip"><span class="sc-val" id="stat-notes">–</span><span class="sc-lab">Notes</span></div>
+      <div class="stat-chip"><span class="sc-val" id="stat-key">–</span><span class="sc-lab">Key</span></div>
+      <div class="stat-chip"><span class="sc-val" id="stat-parts">–</span><span class="sc-lab">Parts</span></div>
+      <div class="stat-chip"><span class="sc-val" id="stat-dur">–</span><span class="sc-lab">Beats</span></div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" data-panel="piano">🎹 Piano Roll</button>
+      <button class="tab" data-panel="pitch">🎼 Pitch</button>
+      <button class="tab" data-panel="intervals">↕ Intervals</button>
+      <button class="tab" data-panel="math">φ Mathematics</button>
+      <button class="tab" data-panel="motifs">🔁 Motifs</button>
+    </div>
+
+    <!-- Panels -->
+    <div id="panels">
+
+      <!-- Piano Roll -->
+      <div class="panel active" id="panel-piano">
+        <div class="chart-card">
+          <h3>Piano Roll — each bar is a note (color = voice/part)</h3>
+          <canvas id="piano-canvas" height="300"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Melodic Contour (pitch over time, melody line)</h3>
+          <svg id="contour-svg"></svg>
+        </div>
+      </div>
+
+      <!-- Pitch Distribution -->
+      <div class="panel" id="panel-pitch">
+        <div class="chart-card">
+          <h3>Pitch Class Distribution (all voices)</h3>
+          <svg id="pitch-svg" height="260"></svg>
+        </div>
+        <div class="chart-card">
+          <h3>Note Duration Distribution</h3>
+          <svg id="dur-svg" height="240"></svg>
+        </div>
+      </div>
+
+      <!-- Intervals -->
+      <div class="panel" id="panel-intervals">
+        <div class="chart-card">
+          <h3>Melodic Interval Frequency (semitone distances between consecutive melody notes)</h3>
+          <svg id="interval-svg" height="300"></svg>
+        </div>
+      </div>
+
+      <!-- Mathematics -->
+      <div class="panel" id="panel-math">
+        <div class="math-grid">
+          <!-- Golden Ratio -->
+          <div class="math-card">
+            <h3>Golden Ratio φ = 1.618…</h3>
+            <div id="phi-display"></div>
+          </div>
+          <!-- Circle of Fifths -->
+          <div class="math-card">
+            <h3>Circle of Fifths Movement</h3>
+            <svg id="cof-svg" height="240" viewBox="0 0 240 240"></svg>
+          </div>
+          <!-- Fibonacci -->
+          <div class="math-card" style="grid-column:1/-1">
+            <h3>Fibonacci Section Analysis</h3>
+            <p style="font-size:.78rem;color:var(--muted);margin-bottom:12px;">
+              The piece is divided into N equal time slices (N = Fibonacci number).
+              Columns show how evenly note density aligns with the golden ratio between adjacent slices.
+              A <span class="good">green</span> deviation means the ratio is close to φ.
+            </p>
+            <div style="overflow-x:auto;"><table id="fib-table">
+              <thead><tr><th>N slices</th><th>Avg ratio</th><th>Deviation from φ</th><th>Closeness</th></tr></thead>
+              <tbody></tbody>
+            </table></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Motifs -->
+      <div class="panel" id="panel-motifs">
+        <div class="chart-card">
+          <h3>Most Repeated 4-Note Melodic Motifs (interval sequences)</h3>
+          <p style="font-size:.78rem;color:var(--muted);margin-bottom:14px;">
+            Each motif shows the sequence of semitone steps.
+            <span style="color:var(--green)">▲ = up</span>,
+            <span style="color:var(--red)">▼ = down</span>,
+            <span style="color:var(--muted)">● = same pitch</span>.
+          </p>
+          <div id="motif-list"></div>
+        </div>
+      </div>
+
+    </div><!-- /panels -->
+  </main>
+</div><!-- /layout -->
+
+<!-- ═══════════════ DEMO DATA ═══════════════
+  This is embedded so the site works immediately on GitHub Pages
+  without running the Python scripts first.
+  Replace by running scripts/02_analyze_bach.py which writes data/ folder.
+──────────────────────────────────────────── -->
+<script>
+// ─── Bach Prelude in C Major (BWV 846) demo data ──────────────────────────
+// Generated from the Well-Tempered Clavier Book I
+// Each chord arpeggio = [C,E,G,C,E] × 2 per bar.  16-bar excerpt.
+(function() {
+  const CHORDS = [
+    [60,64,67,72,76], // C major
+    [57,64,69,72,76], // A minor 7
+    [62,65,69,72,77], // D minor 7
+    [59,65,67,71,74], // G dominant 7
+    [60,64,67,72,76], // C major
+    [60,64,67,72,76], // C major (extended)
+    [60,65,69,72,77], // F major
+    [60,65,68,72,77], // F minor (6)
+    [60,64,67,72,76], // C major
+    [59,62,67,71,74], // G major
+    [57,60,64,69,72], // A minor
+    [62,65,71,74,77], // D7
+    [59,62,67,71,77], // G7
+    [59,62,67,71,74], // G major
+    [60,64,67,72,76], // C major
+    [60,64,67,72,76], // C major (final)
+  ];
+  const notes = [];
+  CHORDS.forEach((chord, bar) => {
+    const pitches = [...chord, chord[3], chord[2], chord[1], chord[0], chord[1]]; // 8 per bar
+    pitches.forEach((pitch, i) => {
+      notes.push({
+        pitch, name: ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][pitch%12],
+        octave: Math.floor(pitch/12)-1,
+        start: bar*4 + i*0.5, duration: 0.5,
+        velocity: 70 + (i===0?10:0), part: 0
+      });
+    });
+  });
+
+  // Pitch distribution
+  const pitchDist = {};
+  ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'].forEach(n => pitchDist[n]=0);
+  notes.forEach(n => pitchDist[n.name]++);
+
+  // Intervals
+  const melody = notes.filter(n=>n.part===0).sort((a,b)=>a.start-b.start);
+  const intNames = {0:'P1',1:'m2',2:'M2',3:'m3',4:'M3',5:'P4',6:'TT',7:'P5',8:'m6',9:'M6',10:'m7',11:'M7',12:'P8'};
+  const intHist = {};
+  for(let i=1;i<melody.length;i++){
+    const s = Math.min(Math.abs(melody[i].pitch-melody[i-1].pitch),12);
+    const lbl = intNames[s]||s+'st';
+    intHist[lbl] = (intHist[lbl]||0)+1;
+  }
+
+  // Duration dist
+  const durDist = {'eighth':notes.length}; // all 8th notes in this demo
+
+  // Melodic contour
+  const contour = melody.map(n=>({t:n.start,p:n.pitch}));
+
+  // Golden ratio
+  const totalDur = 64;
+  const split = totalDur/1.618;
+  const before = notes.filter(n=>n.start<split).length;
+  const after  = notes.length - before;
+
+  // Fibonacci
+  const fibs = [2,3,5,8,13,21];
+  const fibSlices = fibs.map(f=>{
+    const counts=[];
+    for(let i=0;i<f;i++){
+      const lo=i*(totalDur/f), hi=(i+1)*(totalDur/f);
+      counts.push(notes.filter(n=>n.start>=lo&&n.start<hi).length);
+    }
+    const ratios=[];
+    for(let i=1;i<counts.length;i++) if(counts[i-1]>0) ratios.push(counts[i]/counts[i-1]);
+    const avg=ratios.reduce((a,b)=>a+b,0)/ratios.length||0;
+    return {n:f,slice_counts:counts,avg_consecutive_ratio:+avg.toFixed(4),deviation_from_phi:+Math.abs(avg-1.618).toFixed(4)};
+  });
+
+  // Motifs
+  const pitches = melody.map(n=>n.pitch);
+  const intervals_ = pitches.slice(1).map((p,i)=>p-pitches[i]);
+  const motifMap={};
+  for(let i=0;i<=intervals_.length-4;i++){
+    const k=intervals_.slice(i,i+4).join(',');
+    motifMap[k]=(motifMap[k]||0)+1;
+  }
+  const motifs = Object.entries(motifMap)
+    .filter(([,v])=>v>1)
+    .sort((a,b)=>b[1]-a[1])
+    .slice(0,8)
+    .map(([k,v])=>({motif:k.split(',').map(Number),count:v}));
+
+  window.DEMO_PIECE = {
+    title:'Prelude in C Major (BWV 846) — Demo',
+    source_file:'demo',
+    key:'C major', time_signature:'4/4', bpm:80,
+    num_parts:1, total_notes:notes.length,
+    notes,
+    analysis:{
+      pitch_distribution:pitchDist,
+      interval_histogram:intHist,
+      duration_distribution:durDist,
+      melodic_contour:contour,
+      fibonacci:{phi:1.618,slices:fibSlices.map(s=>({...s}))},
+      golden_ratio:{
+        total_duration_beats:totalDur,golden_split_beat:+split.toFixed(2),
+        notes_before:before,notes_after:after,
+        actual_ratio:+(before/Math.max(after,1)).toFixed(4),
+        phi:1.618,deviation:+Math.abs(before/Math.max(after,1)-1.618).toFixed(4),
+        percent_match:+(100-Math.abs(before/Math.max(after,1)-1.618)/1.618*100).toFixed(1)
+      },
+      motifs,
+      circle_of_fifths:[
+        {measure:1,key:'C major',tonic:'C',mode:'major',fifths:0},
+        {measure:9,key:'G major',tonic:'G',mode:'major',fifths:1},
+        {measure:13,key:'C major',tonic:'C',mode:'major',fifths:0},
+      ]
+    }
+  };
+  window.DEMO_INDEX=[{id:'demo',title:'Prelude in C Major (BWV 846) — Demo',key:'C major',total_notes:notes.length,bpm:80}];
+})();
+</script>
+
+<!-- ═══════════════ APP ═══════════════ -->
+<script>
+'use strict';
+
+// ── Constants ─────────────────────────────────────────────────────────────
+const PHI = 1.6180339887498948;
+const PART_COLORS = ['#58a6ff','#3fb950','#f0883e','#bc8cff','#e3b341','#f85149','#79c0ff','#56d364'];
+const NOTE_NAMES_SHARP = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const COF_ORDER = ['C','G','D','A','E','B','F#','C#','Ab','Eb','Bb','F']; // circle of fifths
+
+// ── State ──────────────────────────────────────────────────────────────────
+let catalogue = [];
+let currentPiece = null;
+let toneStarted = false;
+let synth = null;
+let isPlaying = false;
+let playNotes = [];
+
+// ── Init ───────────────────────────────────────────────────────────────────
+async function init() {
+  setupTabs();
+  await loadCatalogue();
+}
+
+// ── Tabs ───────────────────────────────────────────────────────────────────
+function setupTabs() {
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('panel-' + tab.dataset.panel).classList.add('active');
+      if (currentPiece) renderAllCharts(currentPiece);
+    });
+  });
+}
+
+// ── Load catalogue ─────────────────────────────────────────────────────────
+async function loadCatalogue() {
+  try {
+    const resp = await fetch('data/index.json');
+    if (!resp.ok) throw new Error('no data folder');
+    catalogue = await resp.json();
+    document.getElementById('piece-count-badge').textContent = `${catalogue.length} pieces`;
+  } catch {
+    // Fallback to demo data
+    catalogue = window.DEMO_INDEX || [];
+    document.getElementById('piece-count-badge').textContent = 'Demo mode';
+  }
+  renderSidebar(catalogue);
+  if (catalogue.length > 0) loadPiece(catalogue[0].id);
+}
+
+// ── Sidebar ────────────────────────────────────────────────────────────────
+function renderSidebar(items) {
+  const list = document.getElementById('piece-list');
+  list.innerHTML = '';
+  items.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'piece-item';
+    div.dataset.id = item.id;
+    div.innerHTML = `
+      <div class="pi-title">${item.title}</div>
+      <div class="pi-meta">${item.key} · ${item.total_notes} notes</div>`;
+    div.addEventListener('click', () => loadPiece(item.id));
+    list.appendChild(div);
+  });
+}
+
+document.getElementById('search-box').addEventListener('input', e => {
+  const q = e.target.value.toLowerCase();
+  renderSidebar(catalogue.filter(p => p.title.toLowerCase().includes(q) || p.key.toLowerCase().includes(q)));
+});
+
+// ── Load piece ─────────────────────────────────────────────────────────────
+async function loadPiece(id) {
+  stopPlayback();
+  document.querySelectorAll('.piece-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.id === id);
+  });
+  let data;
+  if (id === 'demo' && window.DEMO_PIECE) {
+    data = window.DEMO_PIECE;
+  } else {
+    try {
+      const resp = await fetch(`data/${id}.json`);
+      data = await resp.json();
+    } catch {
+      data = window.DEMO_PIECE;
+    }
+  }
+  currentPiece = data;
+  updateInfoBar(data);
+  renderAllCharts(data);
+}
+
+function updateInfoBar(d) {
+  document.getElementById('piece-title').textContent = d.title;
+  document.getElementById('stat-notes').textContent = d.total_notes.toLocaleString();
+  document.getElementById('stat-key').textContent = d.key.split(' ')[0];
+  document.getElementById('stat-parts').textContent = d.num_parts;
+  const totalBeat = d.notes.length > 0
+    ? Math.max(...d.notes.map(n => n.start + n.duration)).toFixed(0)
+    : '–';
+  document.getElementById('stat-dur').textContent = totalBeat;
+}
+
+// ── Master render ──────────────────────────────────────────────────────────
+function renderAllCharts(d) {
+  const active = document.querySelector('.tab.active')?.dataset.panel;
+  renderPianoRoll(d);
+  renderContour(d);
+  if (active === 'pitch' || !active) { renderPitchChart(d); renderDurChart(d); }
+  if (active === 'intervals') renderIntervalChart(d);
+  if (active === 'math') renderMathPanel(d);
+  if (active === 'motifs') renderMotifsPanel(d);
+}
+
+// ── Piano Roll ─────────────────────────────────────────────────────────────
+function renderPianoRoll(d) {
+  const canvas = document.getElementById('piano-canvas');
+  const notes = d.notes;
+  if (!notes || !notes.length) return;
+
+  const W = canvas.offsetWidth || 800;
+  const H = 300;
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#0d1117';
+  ctx.fillRect(0, 0, W, H);
+
+  const allStart = notes.map(n => n.start);
+  const allEnd = notes.map(n => n.start + n.duration);
+  const minT = Math.min(...allStart);
+  const maxT = Math.max(...allEnd);
+  const pitches = notes.map(n => n.pitch);
+  const minP = Math.max(Math.min(...pitches) - 2, 0);
+  const maxP = Math.min(Math.max(...pitches) + 2, 127);
+
+  const PAD = {top: 8, bottom: 20, left: 30, right: 8};
+  const chartW = W - PAD.left - PAD.right;
+  const chartH = H - PAD.top - PAD.bottom;
+
+  const tx = t => PAD.left + ((t - minT) / (maxT - minT)) * chartW;
+  const ty = p => PAD.top + (1 - (p - minP) / (maxP - minP)) * chartH;
+
+  // Draw piano keys on left
+  for (let p = minP; p <= maxP; p++) {
+    const isBlack = [1,3,6,8,10].includes(p % 12);
+    const y = ty(p);
+    ctx.fillStyle = isBlack ? '#1a1a2e' : '#1e2030';
+    ctx.fillRect(0, y - chartH / (maxP - minP) / 2, PAD.left - 2, chartH / (maxP - minP));
+    if (p % 12 === 0) { // C markers
+      ctx.fillStyle = '#8b949e';
+      ctx.font = '9px monospace';
+      ctx.fillText('C' + (Math.floor(p / 12) - 1), 2, y + 4);
+    }
+  }
+
+  // Grid lines for C notes
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  ctx.lineWidth = 1;
+  for (let p = minP; p <= maxP; p++) {
+    if (p % 12 === 0) {
+      ctx.beginPath();
+      ctx.moveTo(PAD.left, ty(p));
+      ctx.lineTo(W - PAD.right, ty(p));
+      ctx.stroke();
+    }
+  }
+
+  // Beat lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+  for (let beat = Math.floor(minT); beat <= maxT; beat++) {
+    const x = tx(beat);
+    ctx.beginPath();
+    ctx.moveTo(x, PAD.top);
+    ctx.lineTo(x, H - PAD.bottom);
+    ctx.stroke();
+  }
+
+  // Notes
+  const noteH = Math.max(2, chartH / (maxP - minP) * 0.85);
+  notes.forEach(n => {
+    const x = tx(n.start);
+    const y = ty(n.pitch) - noteH / 2;
+    const w = Math.max(2, ((n.duration) / (maxT - minT)) * chartW - 1);
+    const col = PART_COLORS[n.part % PART_COLORS.length];
+    const alpha = 0.6 + (n.velocity / 127) * 0.4;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, noteH, 1);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+
+  // Time axis
+  ctx.fillStyle = '#8b949e';
+  ctx.font = '9px monospace';
+  const beatStep = maxT > 100 ? 16 : 4;
+  for (let b = 0; b <= maxT; b += beatStep) {
+    ctx.fillText('B' + b, tx(b) + 2, H - 4);
+  }
+}
+
+// ── Melodic Contour ────────────────────────────────────────────────────────
+function renderContour(d) {
+  const svg = d3.select('#contour-svg');
+  svg.selectAll('*').remove();
+  const contour = d.analysis?.melodic_contour || [];
+  if (!contour.length) return;
+
+  const W = document.getElementById('contour-svg').clientWidth || 700;
+  const H = 160;
+  svg.attr('viewBox', `0 0 ${W} ${H}`);
+
+  const margin = {top: 10, right: 20, bottom: 24, left: 36};
+  const cw = W - margin.left - margin.right;
+  const ch = H - margin.top - margin.bottom;
+
+  const x = d3.scaleLinear().domain(d3.extent(contour, d => d.t)).range([0, cw]);
+  const y = d3.scaleLinear().domain(d3.extent(contour, d => d.p)).range([ch, 0]);
+
+  const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+  // Area
+  const area = d3.area().x(d => x(d.t)).y0(ch).y1(d => y(d.p)).curve(d3.curveCatmullRom.alpha(0.5));
+  g.append('path').datum(contour).attr('d', area)
+    .attr('fill', 'rgba(88,166,255,0.12)');
+
+  // Line
+  const line = d3.line().x(d => x(d.t)).y(d => y(d.p)).curve(d3.curveCatmullRom.alpha(0.5));
+  g.append('path').datum(contour).attr('d', line)
+    .attr('fill', 'none').attr('stroke', '#58a6ff').attr('stroke-width', 1.5);
+
+  // Axes
+  g.append('g').attr('transform', `translate(0,${ch})`)
+    .call(d3.axisBottom(x).ticks(6).tickFormat(d => 'B' + d))
+    .call(ax => ax.selectAll('text').attr('fill', '#8b949e').attr('font-size', 9))
+    .call(ax => ax.selectAll('line,path').attr('stroke', '#30363d'));
+
+  g.append('g')
+    .call(d3.axisLeft(y).ticks(5).tickFormat(d => NOTE_NAMES_SHARP[d % 12] + Math.floor(d/12-1)))
+    .call(ax => ax.selectAll('text').attr('fill', '#8b949e').attr('font-size', 9))
+    .call(ax => ax.selectAll('line,path').attr('stroke', '#30363d'));
+}
+
+// ── Pitch Distribution ─────────────────────────────────────────────────────
+function renderPitchChart(d) {
+  const svg = d3.select('#pitch-svg');
+  svg.selectAll('*').remove();
+  const dist = d.analysis?.pitch_distribution || {};
+  const data = NOTE_NAMES_SHARP.map(n => ({name: n, count: dist[n] || 0}));
+
+  const W = document.getElementById('pitch-svg').clientWidth || 600;
+  const H = 260;
+  svg.attr('viewBox', `0 0 ${W} ${H}`);
+
+  const margin = {top: 16, right: 16, bottom: 32, left: 40};
+  const cw = W - margin.left - margin.right;
+  const ch = H - margin.top - margin.bottom;
+  const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+  const x = d3.scaleBand().domain(data.map(d => d.name)).range([0, cw]).padding(0.15);
+  const y = d3.scaleLinear().domain([0, d3.max(data, d => d.count) * 1.1]).range([ch, 0]);
+
+  // Bars
+  g.selectAll('rect').data(data).join('rect')
+    .attr('x', d => x(d.name)).attr('y', d => y(d.count))
+    .attr('width', x.bandwidth()).attr('height', d => ch - y(d.count))
+    .attr('fill', (d, i) => [1,3,6,8,10].includes(i) ? '#bc8cff' : '#58a6ff')
+    .attr('rx', 3).attr('opacity', 0.85);
+
+  // Labels on bars
+  g.selectAll('.bar-label').data(data).join('text').attr('class', 'bar-label')
+    .attr('x', d => x(d.name) + x.bandwidth() / 2).attr('y', d => y(d.count) - 3)
+    .attr('text-anchor', 'middle').attr('fill', '#e6edf3').attr('font-size', 10)
+    .text(d => d.count > 0 ? d.count : '');
+
+  // Axes
+  g.append('g').attr('transform', `translate(0,${ch})`)
+    .call(d3.axisBottom(x))
+    .call(ax => ax.selectAll('text').attr('fill', '#8b949e').attr('font-size', 10))
+    .call(ax => ax.selectAll('line,path').attr('stroke', '#30363d'));
+
+  g.append('g').call(d3.axisLeft(y).ticks(5))
+    .call(ax => ax.selectAll('text').attr('fill', '#8b949e').attr('font-size', 9))
+    .call(ax => ax.selectAll('line,path').attr('stroke', '#30363d'));
+}
+
+// ── Duration Distribution ──────────────────────────────────────────────────
+function renderDurChart(d) {
+  const svg = d3.select('#dur-svg');
+  svg.selectAll('*').remove();
+  const dist = d.analysis?.duration_distribution || {};
+  const data = Object.entries(dist).map(([k, v]) => ({name: k, count: v}))
+    .sort((a, b) => b.count - a.count).slice(0, 10);
+  if (!data.length) return;
+
+  const W = document.getElementById('dur-svg').clientWidth || 600;
+  const H = 240;
+  svg.attr('viewBox', `0 0 ${W} ${H}`);
+
+  const margin = {top: 10, right: 16, bottom: 60, left: 40};
+  const cw = W - margin.left - margin.right;
+  const ch = H - margin.top - margin.bottom;
+  const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+  const x = d3.scaleBand().domain(data.map(d => d.name)).range([0, cw]).padding(0.2);
+  const y = d3.scaleLinear().domain([0, d3.max(data, d => d.count) * 1.1]).range([ch, 0]);
+
+  g.selectAll('rect').data(data).join('rect')
+    .attr('x', d => x(d.name)).attr('y', d => y(d.count))
+    .attr('width', x.bandwidth()).attr('height', d => ch - y(d.count))
+    .attr('fill', '#f0883e').attr('rx', 3).attr('opacity', 0.85);
+
+  g.append('g').attr('transform', `translate(0,${ch})`)
+    .call(d3.axisBottom(x))
+    .call(ax => ax.selectAll('text').attr('fill','#8b949e').attr('font-size',9)
+      .attr('transform','rotate(-35)').attr('text-anchor','end'))
+    .call(ax => ax.selectAll('line,path').attr('stroke','#30363d'));
+
+  g.append('g').call(d3.axisLeft(y).ticks(4))
+    .call(ax => ax.selectAll('text').attr('fill','#8b949e').attr('font-size',9))
+    .call(ax => ax.selectAll('line,path').attr('stroke','#30363d'));
+}
+
+// ── Interval Histogram ─────────────────────────────────────────────────────
+function renderIntervalChart(d) {
+  const svg = d3.select('#interval-svg');
+  svg.selectAll('*').remove();
+  const hist = d.analysis?.interval_histogram || {};
+  const data = Object.entries(hist).map(([k, v]) => ({name: k, count: v}))
+    .sort((a, b) => b.count - a.count);
+  if (!data.length) return;
+
+  const W = document.getElementById('interval-svg').clientWidth || 700;
+  const H = 300;
+  svg.attr('viewBox', `0 0 ${W} ${H}`);
+
+  const margin = {top: 16, right: 16, bottom: 52, left: 44};
+  const cw = W - margin.left - margin.right;
+  const ch = H - margin.top - margin.bottom;
+  const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+  const x = d3.scaleBand().domain(data.map(d => d.name)).range([0, cw]).padding(0.18);
+  const y = d3.scaleLinear().domain([0, d3.max(data, d => d.count) * 1.1]).range([ch, 0]);
+
+  // Colour by musicality: steps = green, leaps = orange, large = red
+  const barColor = name => {
+    if (name.startsWith('M2') || name.startsWith('m2') || name.startsWith('P1')) return '#3fb950';
+    if (name.startsWith('m3') || name.startsWith('M3') || name.startsWith('P4') || name.startsWith('P5')) return '#f0883e';
+    return '#f85149';
+  };
+
+  g.selectAll('rect').data(data).join('rect')
+    .attr('x', d => x(d.name)).attr('y', d => y(d.count))
+    .attr('width', x.bandwidth()).attr('height', d => ch - y(d.count))
+    .attr('fill', d => barColor(d.name)).attr('rx', 3).attr('opacity', 0.88);
+
+  g.selectAll('.bar-label').data(data).join('text').attr('class', 'bar-label')
+    .attr('x', d => x(d.name) + x.bandwidth() / 2).attr('y', d => y(d.count) - 4)
+    .attr('text-anchor', 'middle').attr('fill', '#e6edf3').attr('font-size', 9)
+    .text(d => d.count);
+
+  g.append('g').attr('transform', `translate(0,${ch})`)
+    .call(d3.axisBottom(x))
+    .call(ax => ax.selectAll('text').attr('fill', '#8b949e').attr('font-size', 9)
+      .attr('transform', 'rotate(-30)').attr('text-anchor', 'end'))
+    .call(ax => ax.selectAll('line,path').attr('stroke', '#30363d'));
+
+  g.append('g').call(d3.axisLeft(y).ticks(5))
+    .call(ax => ax.selectAll('text').attr('fill', '#8b949e').attr('font-size', 9))
+    .call(ax => ax.selectAll('line,path').attr('stroke', '#30363d'));
+
+  // Legend
+  const legend = [
+    {col:'#3fb950',lbl:'Step (≤ M2)'}, {col:'#f0883e',lbl:'Leap (m3–P5)'}, {col:'#f85149',lbl:'Large leap'}
+  ];
+  legend.forEach((l, i) => {
+    const lx = margin.left + i * 130;
+    svg.append('rect').attr('x', lx).attr('y', H - 12).attr('width', 12).attr('height', 8).attr('fill', l.col).attr('rx', 2);
+    svg.append('text').attr('x', lx + 16).attr('y', H - 5).attr('fill', '#8b949e').attr('font-size', 9).text(l.lbl);
+  });
+}
+
+// ── Mathematics Panel ──────────────────────────────────────────────────────
+function renderMathPanel(d) {
+  renderGoldenRatio(d);
+  renderCircleOfFifths(d);
+  renderFibonacciTable(d);
+}
+
+function renderGoldenRatio(d) {
+  const gr = d.analysis?.golden_ratio;
+  const el = document.getElementById('phi-display');
+  if (!gr || !gr.total_duration_beats) { el.innerHTML = '<p style="color:var(--muted)">No data</p>'; return; }
+
+  const pct = (gr.golden_split_beat / gr.total_duration_beats * 100).toFixed(1);
+  el.innerHTML = `
+    <div class="metric-row"><span>Total duration</span><span class="metric-val">${gr.total_duration_beats} beats</span></div>
+    <div class="metric-row"><span>φ split point</span><span class="metric-val">beat ${gr.golden_split_beat}</span></div>
+    <div class="metric-row"><span>Notes before φ</span><span class="metric-val">${gr.notes_before}</span></div>
+    <div class="metric-row"><span>Notes after φ</span><span class="metric-val">${gr.notes_after}</span></div>
+    <div class="metric-row"><span>Actual ratio (before:after)</span><span class="metric-val">${gr.actual_ratio}</span></div>
+    <div class="metric-row"><span>Target φ</span><span class="metric-val">${PHI.toFixed(4)}</span></div>
+    <div class="metric-row"><span>Deviation</span><span class="metric-val ${gr.deviation<0.2?'good':gr.deviation<0.5?'ok':'bad'}">${gr.deviation}</span></div>
+    <div class="metric-row"><span>φ match</span><span class="metric-val">${gr.percent_match}%</span></div>
+    <p style="font-size:.78rem;color:var(--muted);margin-top:12px">
+      The piece is divided at the golden ratio point (${pct}% through).
+      The ratio of note density before vs. after this point is compared to φ = 1.618…
+    </p>
+    <div class="phi-bar" style="margin-top:12px">
+      <div class="phi-fill" style="width:${pct}%"></div>
+      <div class="phi-marker" style="left:${(1/PHI*100).toFixed(1)}%" title="φ split (61.8%)"></div>
+    </div>
+    <div class="phi-label">▲ Golden ratio split at 61.8% (φ marker) vs actual split</div>`;
+}
+
+function renderCircleOfFifths(d) {
+  const cof = d.analysis?.circle_of_fifths || [];
+  const svg = d3.select('#cof-svg');
+  svg.selectAll('*').remove();
+
+  const cx = 120, cy = 120, R = 95, r = 55;
+  const notes = COF_ORDER;
+
+  // Draw wedges
+  notes.forEach((note, i) => {
+    const a0 = (i / 12) * 2 * Math.PI - Math.PI / 2;
+    const a1 = ((i + 1) / 12) * 2 * Math.PI - Math.PI / 2;
+    // Check if this note appears in the circle of fifths movement
+    const active = cof.some(c => c.tonic === note);
+    const color = active ? PART_COLORS[COF_ORDER.indexOf(note) % PART_COLORS.length] : '#21262d';
+
+    const path = d3.arc()({innerRadius: r, outerRadius: R, startAngle: a0, endAngle: a1});
+    svg.append('path').attr('d', path).attr('transform', `translate(${cx},${cy})`)
+      .attr('fill', color).attr('stroke', '#0d1117').attr('stroke-width', 2)
+      .attr('opacity', active ? 0.85 : 0.5);
+
+    // Label
+    const la = (a0 + a1) / 2;
+    const lx = cx + (R - 16) * Math.cos(la);
+    const ly = cy + (R - 16) * Math.sin(la);
+    svg.append('text').attr('x', lx).attr('y', ly + 4)
+      .attr('text-anchor', 'middle').attr('fill', active ? '#e6edf3' : '#8b949e')
+      .attr('font-size', active ? 11 : 9).attr('font-weight', active ? '700' : '400')
+      .text(note);
+  });
+
+  // Center label
+  svg.append('circle').attr('cx', cx).attr('cy', cy).attr('r', r - 4)
+    .attr('fill', '#161b22').attr('stroke', '#30363d');
+  svg.append('text').attr('x', cx).attr('y', cy - 6).attr('text-anchor', 'middle')
+    .attr('fill', '#f0883e').attr('font-size', 12).attr('font-weight', '700').text('Circle');
+  svg.append('text').attr('x', cx).attr('y', cy + 10).attr('text-anchor', 'middle')
+    .attr('fill', '#f0883e').attr('font-size', 12).attr('font-weight', '700').text('of 5ths');
+  svg.append('text').attr('x', cx).attr('y', cy + 26).attr('text-anchor', 'middle')
+    .attr('fill', '#8b949e').attr('font-size', 9).text(d.key);
+}
+
+function renderFibonacciTable(d) {
+  const fibData = d.analysis?.fibonacci?.slices || [];
+  const tbody = document.querySelector('#fib-table tbody');
+  tbody.innerHTML = '';
+  fibData.forEach(row => {
+    const dev = row.deviation_from_phi;
+    const cls = dev < 0.15 ? 'good' : dev < 0.5 ? 'ok' : 'bad';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${row.n} <span style="font-size:.7rem;color:var(--muted)">(Fib ✓)</span></td>
+      <td>${row.avg_consecutive_ratio.toFixed(4)}</td>
+      <td class="${cls}">${dev.toFixed(4)}</td>
+      <td class="${cls}">${dev < 0.15 ? '🟢 Close to φ' : dev < 0.5 ? '🟡 Moderate' : '🔴 Distant'}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// ── Motifs ─────────────────────────────────────────────────────────────────
+function renderMotifsPanel(d) {
+  const motifs = d.analysis?.motifs || [];
+  const el = document.getElementById('motif-list');
+  if (!motifs.length) { el.innerHTML = '<p style="color:var(--muted);font-size:.82rem">No repeated motifs found.</p>'; return; }
+  el.innerHTML = motifs.map((m, i) => {
+    const steps = m.motif.map(s => {
+      const cls = s > 0 ? 'up' : s < 0 ? 'down' : 'same';
+      const symbol = s > 0 ? `+${s}` : s < 0 ? `${s}` : '0';
+      return `<span class="motif-step ${cls}">${symbol}</span>`;
+    }).join('');
+    const bar = Math.round((m.count / (motifs[0].count)) * 100);
+    return `
+      <div class="motif-item">
+        <span style="color:var(--muted);font-size:.7rem;min-width:20px">#${i+1}</span>
+        <div class="motif-intervals">${steps}</div>
+        <span class="count-badge">×${m.count}</span>
+      </div>
+      <div style="height:4px;margin:-2px 0 8px 28px;background:var(--surface2);border-radius:2px;">
+        <div style="height:100%;width:${bar}%;background:var(--accent);border-radius:2px;opacity:.7"></div>
+      </div>`;
+  }).join('');
+}
+
+// ── Playback (Tone.js) ─────────────────────────────────────────────────────
+document.getElementById('play-btn').addEventListener('click', async () => {
+  if (isPlaying) { stopPlayback(); return; }
+  if (!currentPiece) return;
+  await startPlayback(currentPiece);
+});
+
+async function startPlayback(d) {
+  if (!toneStarted) {
+    await Tone.start();
+    toneStarted = true;
+  }
+  Tone.Transport.stop();
+  Tone.Transport.cancel();
+
+  synth = new Tone.PolySynth(Tone.Synth, {
+    oscillator: {type: 'triangle'},
+    envelope: {attack: 0.02, decay: 0.1, sustain: 0.4, release: 0.5},
+    volume: -6
+  }).toDestination();
+
+  const bpm = parseInt(document.getElementById('tempo').value) || d.bpm || 80;
+  const spb = 60 / bpm; // seconds per beat
+
+  // Limit notes for playback performance
+  const notes = d.notes.slice(0, 800);
+  const maxT = Math.max(...notes.map(n => n.start + n.duration));
+
+  notes.forEach(n => {
+    Tone.Transport.schedule(time => {
+      try {
+        const freq = Tone.Frequency(n.pitch, 'midi').toFrequency();
+        const dur = Math.max(0.05, n.duration * spb);
+        synth.triggerAttackRelease(freq, dur, time, n.velocity / 127 * 0.8);
+      } catch {}
+    }, n.start * spb);
+  });
+
+  // Progress bar
+  const totalSec = maxT * spb;
+  Tone.Transport.scheduleRepeat(updateProgress.bind(null, totalSec), '0.5');
+  Tone.Transport.schedule(() => stopPlayback(), maxT * spb + 1);
+
+  Tone.Transport.start();
+  isPlaying = true;
+  const btn = document.getElementById('play-btn');
+  btn.textContent = '⏹ Stop';
+  btn.classList.add('playing');
+}
+
+function stopPlayback() {
+  Tone.Transport.stop();
+  Tone.Transport.cancel();
+  if (synth) { try { synth.releaseAll(); synth.dispose(); } catch {} synth = null; }
+  isPlaying = false;
+  const btn = document.getElementById('play-btn');
+  btn.textContent = '▶ Play';
+  btn.classList.remove('playing');
+  document.getElementById('progress-fill').style.width = '0%';
+}
+
+function updateProgress(totalSec) {
+  const pct = Math.min(100, (Tone.Transport.seconds / totalSec) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+// ── Start ──────────────────────────────────────────────────────────────────
+window.addEventListener('load', init);
+window.addEventListener('resize', () => { if (currentPiece) renderAllCharts(currentPiece); });
+</script>
+</body>
+</html>
