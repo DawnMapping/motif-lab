@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bach Mathematical Pattern Visualizer</title>
+<title>Music Pattern Visualizer</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js"></script>
 <style>
 /* ── Reset & Variables ───────────────────────────────────────────────── */
 :root{
-  --bg:#0d1117; --surface:#161b22; --surface2:#21262d; --border:#30363d;
-  --text:#e6edf3; --muted:#8b949e; --accent:#f0883e; --blue:#58a6ff;
-  --green:#3fb950; --red:#f85149; --purple:#bc8cff; --yellow:#e3b341;
+  --bg:#f6f8fa; --surface:#ffffff; --surface2:#f0f2f5; --border:#d0d7de;
+  --text:#1f2328; --muted:#656d76; --accent:#d44f00; --blue:#0969da;
+  --green:#1a7f37; --red:#d1242f; --purple:#8250df; --yellow:#9a6700;
   --radius:8px; --font:'Segoe UI',system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -91,7 +91,7 @@ main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
 .chart-row{display:grid;gap:20px;grid-template-columns:1fr 1fr;}
 @media(max-width:900px){.chart-row{grid-template-columns:1fr;}}
 canvas, svg.chart{width:100%;display:block;}
-#piano-canvas{width:100%;border-radius:6px;background:#000;}
+#piano-canvas{width:100%;border-radius:6px;background:#f8f9fc;}
 
 /* ── Math analysis ──────────────────────────────────────────────────── */
 .math-grid{display:grid;gap:20px;grid-template-columns:1fr 1fr;}
@@ -149,7 +149,7 @@ tr:hover td{background:var(--surface2);}
 <!-- ═══════════════ HEADER ═══════════════ -->
 <header>
   <div>
-    <h1>🎵 Bach <span>Mathematical</span> Pattern Visualizer</h1>
+    <h1>🎵 Music <span>Pattern</span> Visualizer</h1>
   </div>
   <span class="badge" id="piece-count-badge">Loading…</span>
   <div id="tempo-wrap">
@@ -403,6 +403,66 @@ tr:hover td{background:var(--surface2);}
 <script>
 'use strict';
 
+// ── BWV Title Lookup ──────────────────────────────────────────────────────
+const BWV_TITLES = {
+  '1':'Wie schön leuchtet der Morgenstern','2':'Ach Gott, vom Himmel sieh darein',
+  '3':'Ach Gott, wie manches Herzeleid','4':'Christ lag in Todes Banden',
+  '5':'Wo soll ich fliehen hin','6':'Bleib bei uns','7':'Christ unser Herr zum Jordan kam',
+  '8':'Liebster Gott, wann werd ich sterben','9':'Es ist das Heil uns kommen her',
+  '10':'Meine Seel erhebt den Herren','11':'Lobet Gott in seinen Reichen',
+  '12':'Weinen, Klagen, Sorgen, Zagen','13':'Meine Seufzer, meine Tränen',
+  '14':'Wär Gott nicht mit uns diese Zeit','16':'Herr Gott, dich loben wir',
+  '17':'Wer Dank opfert, der preiset mich','18':'Gleich wie der Regen und Schnee',
+  '19':'Es erhub sich ein Streit','20':'O Ewigkeit, du Donnerwort',
+  '101':'Nimm von uns, Herr, du treuer Gott','102':'Herr, deine Augen sehen nach dem Glauben',
+  '103':'Ihr werdet weinen und heulen','104':'Du Hirte Israel, höre',
+  '108':'Es ist euch gut, daß ich hingehe','110':'Unser Mund sei voll Lachens',
+  '111':'Was mein Gott will, das gescheh allzeit','112':'Der Herr ist mein getreuer Hirt',
+  '113':'Herr Jesu Christ, du höchstes Gut','114':'Ach, lieben Christen, seid getrost',
+  '115':'Mache dich, mein Geist, bereit','116':'Du Friedefürst, Herr Jesu Christ',
+  '117':'Sei Lob und Ehr dem höchsten Gut','119':'Preise, Jerusalem, den Herrn',
+  '120':'Gott, man lobet dich in der Stille','121':'Christum wir sollen loben schon',
+  '122':'Das neugeborne Kindelein','123':'Liebster Immanuel, Herzog der Frommen',
+  '124':'Meinen Jesum laß ich nicht','125':'Mit Fried und Freud ich fahr dahin',
+  '126':'Erhalt uns, Herr, bei deinem Wort','127':'Herr Jesu Christ, wahr Mensch und Gott',
+  '128':'Auf Christi Himmelfahrt allein','130':'Herr Gott, dich loben alle wir',
+  '133':'Ich freue mich in dir','135':'Ach Herr, mich armen Sünder',
+  '136':'Erforsche mich, Gott, und erfahre mein Herz','137':'Lobe den Herren, den mächtigen König',
+  '139':'Wohl dem, der sich auf seinen Gott','140':'Wachet auf, ruft uns die Stimme',
+  '144':'Nimm, was dein ist, und gehe hin','145':'Ich lebe, mein Herze, zu deinem Ergötzen',
+  '146':'Wir müssen durch viel Trübsal','148':'Bringet dem Herrn Ehre seines Namens',
+  '149':'Man singet mit Freuden vom Sieg','151':'Süßer Trost, mein Jesus kömmt',
+  '153':'Schau, lieber Gott, wie meine Feind','154':'Mein liebster Jesus ist verloren',
+  '155':'Mein Gott, wie lang, ach lange','156':'Ich steh mit einem Fuß im Grabe',
+  '157':'Ich lasse dich nicht','158':'Der Friede sei mit dir',
+  '159':'Sehet, wir gehn hinauf gen Jerusalem','161':'Komm, du süße Todesstunde',
+  '162':'Ach! ich sehe, itzt, da ich zur Hochzeit gehe','164':'Ihr, die ihr euch von Christo nennet',
+  '165':'O heilges Geist- und Wasserbad','166':'Wo gehest du hin',
+  '168':'Tue Rechnung! Donnerwort','169':'Gott soll allein mein Herze haben',
+  '171':'Gott, wie dein Name, so ist auch dein Ruhm','172':'Erschallet, ihr Lieder',
+  '174':'Ich liebe den Höchsten von ganzem Gemüte','175':'Er rufet seinen Schafen mit Namen',
+  '176':'Es ist ein trotzig und verzagt Ding','177':'Ich ruf zu dir, Herr Jesu Christ',
+  '178':'Wo Gott der Herr nicht bei uns hält','179':'Siehe zu, daß deine Gottesfurcht',
+  '180':'Schmücke dich, o liebe Seele','183':'Sie werden euch in den Bann tun',
+  '184':'Erwünschtes Freudenlicht','185':'Barmherziges Herze der ewigen Liebe',
+  '187':'Es wartet alles auf dich','188':'Ich habe meine Zuversicht',
+  '190':'Singet dem Herrn ein neues Lied','194':'Höchsterwünschtes Freudenfest',
+  '195':'Dem Gerechten muss das Licht','197':'Gott ist unsre Zuversicht',
+  '226':'Der Geist hilft unser Schwachheit auf','227':'Jesu, meine Freude',
+  '229':'Komm, Jesu, komm','846':'Prelude in C Major (WTC I)',
+};
+
+function formatTitle(id) {
+  // id looks like "music21_bwv140.7" or "demo"
+  if (id === 'demo') return 'Prelude in C Major (BWV 846) — Demo';
+  const m = id.replace(/^music21_/, '').match(/^bwv(\d+)\.?(\d*)/i);
+  if (!m) return id;
+  const bwv = m[1], mvt = m[2];
+  const known = BWV_TITLES[bwv];
+  const label = known ? `${known}` : `BWV ${bwv}`;
+  return mvt ? `${label} (mvt. ${mvt})` : label;
+}
+
 // ── Constants ─────────────────────────────────────────────────────────────
 const PHI = 1.6180339887498948;
 const PART_COLORS = ['#58a6ff','#3fb950','#f0883e','#bc8cff','#e3b341','#f85149','#79c0ff','#56d364'];
@@ -461,7 +521,7 @@ function renderSidebar(items) {
     div.className = 'piece-item';
     div.dataset.id = item.id;
     div.innerHTML = `
-      <div class="pi-title">${item.title}</div>
+      <div class="pi-title">${formatTitle(item.id)}</div>
       <div class="pi-meta">${item.key} · ${item.total_notes} notes</div>`;
     div.addEventListener('click', () => loadPiece(item.id));
     list.appendChild(div);
@@ -496,7 +556,7 @@ async function loadPiece(id) {
 }
 
 function updateInfoBar(d) {
-  document.getElementById('piece-title').textContent = d.title;
+  document.getElementById('piece-title').textContent = formatTitle(d.source_file ? d.source_file.replace('.mid','') : d.title);
   document.getElementById('stat-notes').textContent = d.total_notes.toLocaleString();
   document.getElementById('stat-key').textContent = d.key.split(' ')[0];
   document.getElementById('stat-parts').textContent = d.num_parts;
@@ -528,7 +588,7 @@ function renderPianoRoll(d) {
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#0d1117';
+  ctx.fillStyle = '#f8f9fc';
   ctx.fillRect(0, 0, W, H);
 
   const allStart = notes.map(n => n.start);
@@ -550,17 +610,17 @@ function renderPianoRoll(d) {
   for (let p = minP; p <= maxP; p++) {
     const isBlack = [1,3,6,8,10].includes(p % 12);
     const y = ty(p);
-    ctx.fillStyle = isBlack ? '#1a1a2e' : '#1e2030';
+    ctx.fillStyle = isBlack ? '#dde1e7' : '#eef0f4';
     ctx.fillRect(0, y - chartH / (maxP - minP) / 2, PAD.left - 2, chartH / (maxP - minP));
     if (p % 12 === 0) { // C markers
-      ctx.fillStyle = '#8b949e';
+      ctx.fillStyle = '#656d76';
       ctx.font = '9px monospace';
       ctx.fillText('C' + (Math.floor(p / 12) - 1), 2, y + 4);
     }
   }
 
   // Grid lines for C notes
-  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  ctx.strokeStyle = 'rgba(0,0,0,0.06)';
   ctx.lineWidth = 1;
   for (let p = minP; p <= maxP; p++) {
     if (p % 12 === 0) {
@@ -572,7 +632,7 @@ function renderPianoRoll(d) {
   }
 
   // Beat lines
-  ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+  ctx.strokeStyle = 'rgba(0,0,0,0.04)';
   for (let beat = Math.floor(minT); beat <= maxT; beat++) {
     const x = tx(beat);
     ctx.beginPath();
@@ -598,7 +658,7 @@ function renderPianoRoll(d) {
   ctx.globalAlpha = 1;
 
   // Time axis
-  ctx.fillStyle = '#8b949e';
+  ctx.fillStyle = '#656d76';
   ctx.font = '9px monospace';
   const beatStep = maxT > 100 ? 16 : 4;
   for (let b = 0; b <= maxT; b += beatStep) {
@@ -853,7 +913,7 @@ function renderCircleOfFifths(d) {
 
   // Center label
   svg.append('circle').attr('cx', cx).attr('cy', cy).attr('r', r - 4)
-    .attr('fill', '#161b22').attr('stroke', '#30363d');
+    .attr('fill', '#f6f8fa').attr('stroke', '#d0d7de');
   svg.append('text').attr('x', cx).attr('y', cy - 6).attr('text-anchor', 'middle')
     .attr('fill', '#f0883e').attr('font-size', 12).attr('font-weight', '700').text('Circle');
   svg.append('text').attr('x', cx).attr('y', cy + 10).attr('text-anchor', 'middle')
